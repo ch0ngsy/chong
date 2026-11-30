@@ -4,14 +4,14 @@ const $ = s => document.querySelector(s);
 const stage = $('#stage'), vid = $('#vid'), card = $('#card'), flash = $('#flash'), snd = $('#snd'), lngB = $('#lng'), repB = $('#rep'), go = $('#go');
 const CARD_AT = 7.6, END = 10.0;
 const T = {
-  es: { tag: 'Piercing, láser, chips e implantes.', ig: 'Instagram', vc: 'Guardar contacto' },
-  ca: { tag: 'Piercing, làser, xips i implants.', ig: 'Instagram', vc: 'Desar contacte' },
-  en: { tag: 'Piercing, laser, chips and implants.', ig: 'Instagram', vc: 'Save contact' },
-  ko: { tag: '피어싱, 레이저, 칩, 임플란트.', ig: '인스타그램', vc: '연락처 저장' }
+  es: { tag: 'Piercing, láser, chips e implantes.', ig: 'Instagram' },
+  ca: { tag: 'Piercing, làser, xips i implants.', ig: 'Instagram' },
+  en: { tag: 'Piercing, laser, chips and implants.', ig: 'Instagram' },
+  ko: { tag: '피어싱, 레이저, 칩, 임플란트.', ig: '인스타그램' }
 };
 const ORDER = ['es', 'ca', 'en', 'ko'], LABEL = { es: 'ES', ca: 'CA', en: 'EN', ko: '한' };
 let lang = (() => { const s = (navigator.languages && navigator.languages[0] || navigator.language || 'es').toLowerCase(); return s.startsWith('ca') ? 'ca' : s.startsWith('en') ? 'en' : s.startsWith('ko') ? 'ko' : s.startsWith('es') ? 'es' : 'en'; })();
-function paint() { const t = T[lang]; document.documentElement.lang = lang; $('#tag').textContent = t.tag; $('#ig-l').textContent = '@chong_inkhunter'; $('#vc-l').textContent = t.vc; $('#ig').dataset.k = t.ig; lngB.textContent = LABEL[lang]; }
+function paint() { const t = T[lang]; document.documentElement.lang = lang; $('#tag').textContent = t.tag; $('#ig-l').textContent = '@chong_inkhunter'; $('#ig').dataset.k = t.ig; lngB.textContent = LABEL[lang]; }
 $('#tel').href = ['https://', 'wa.me/', '34619', '969686'].join('');
 $('#ig').href = ['https://', 'instagram.com/', 'chong_inkhunter'].join('');
 lngB.onclick = () => { lang = ORDER[(ORDER.indexOf(lang) + 1) % ORDER.length]; paint(); };
