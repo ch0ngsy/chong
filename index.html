@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#050505">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>chong 총</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" aria-label="chong">
+  <div id="cam"><video id="vid" muted playsinline preload="auto" poster="assets/poster.jpg" aria-hidden="true"><source src="assets/intro.mp4" type="video/mp4"></video></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+  <div class="hud" aria-hidden="true">
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    <span class="t l" id="t-clock">00:00.0</span><span class="t r" id="t-id">ID·001</span>
+    <div class="scan"></div>
+  </div>
+  <section id="card" class="card">
+    <svg id="glyph" viewBox="85 283 400 729" aria-label="총" role="img">
+      <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a0"/><stop offset=".55" stop-color="#f5a623"/><stop offset="1" stop-color="#9a5f0c"/></linearGradient></defs>
+      <path id="gp" fill-rule="evenodd" d=""/>
+    </svg>
+    <div class="bot">
+    <h1>chong</h1>
+    <p class="tag" id="tag"></p>
+    <nav class="links">
+      <a id="ig" class="mod" rel="noopener noreferrer" target="_blank" href="#"><i class="n">01<em>/IG</em></i><span class="v" id="ig-l"></span><s class="ar"></s></a>
+      <a id="tel" class="mod gold" rel="noopener noreferrer" target="_blank" href="#"><i class="n">02<em>/WA</em></i><span class="v">WhatsApp</span><s class="ar"></s></a>
+      <a id="vc" class="mod wide" href="chong.vcf" download="Chong.vcf"><i class="n">03<em>/VCF</em></i><span class="v" id="vc-l"></span><s class="ar"></s></a>
+    </nav>
+    </div>
+  </section>
+  <div class="ctl">
+    <button id="snd" type="button" aria-label="sound" data-on="0"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+    <button id="lng" type="button" aria-label="language">ES</button>
+    <button id="rep" type="button" aria-label="replay"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg></button>
+  </div>
+  <button id="go" type="button" hidden aria-label="play">▶</button>
+</main>
+<script src="glyph.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
