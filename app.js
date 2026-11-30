@@ -64,7 +64,7 @@ function runCues(t) {
 }
 
 /* ---------- vídeo + capas HTML ---------- */
-let flashed = false, fl1 = false, fl2 = false, fl3 = false, cardOn = false, running = false;
+let chipFx = false, flashed = false, fl1 = false, fl2 = false, fl3 = false, cardOn = false, running = false;
 function frame() {
   if (!running) return;
   const t = vid.currentTime || 0;
@@ -76,18 +76,19 @@ function frame() {
   stage.classList.toggle('zoom', t > 4.85 && t < 6.2);
   const p = Math.min(1, t / END); stage.style.setProperty('--p', p.toFixed(3));
   if (!fl1 && t >= 3.9) { fl1 = true; pulse(); }
+  if (!chipFx && t >= 4.15) { chipFx = true; stage.classList.remove('chip'); void stage.offsetWidth; stage.classList.add('chip'); setTimeout(() => stage.classList.remove('chip'), 1700); }
   if (!fl2 && t >= 4.9) { fl2 = true; pulse(); }
   if (!fl3 && t >= 7.0) { fl3 = true; pulse(); }
   if (!flashed && t >= 7.35) { flashed = true; pulse(); stage.classList.add('logo'); }
   if (!cardOn && t >= CARD_AT) { cardOn = true; card.classList.add('in'); }
-  if (t >= END - .05) { vid.pause(); stage.classList.add('settled'); }
+  if (t >= END - .05) { vid.pause(); if (!stage.classList.contains('settled')) { stage.classList.add('settled'); setTimeout(() => stage.classList.add('alive'), 400); } }
   requestAnimationFrame(frame);
 }
 function pulse() { flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); }
-function reset() { flashed = false; fl1 = fl2 = fl3 = false; stage.classList.remove('logo', 'turn', 'zoom'); cardOn = false; fired.clear(); card.classList.remove('in'); flash.classList.remove('go'); stage.classList.remove('settled', 'glitch'); }
+function reset() { chipFx = false; stage.classList.remove('chip', 'alive', 'touch'); flashed = false; fl1 = fl2 = fl3 = false; stage.classList.remove('logo', 'turn', 'zoom'); cardOn = false; fired.clear(); card.classList.remove('in'); flash.classList.remove('go'); stage.classList.remove('settled', 'glitch'); }
 function start() {
   reset(); stage.classList.add('on'); vid.currentTime = 0;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { vid.currentTime = END - .1; vid.addEventListener('seeked', () => { cardOn = true; card.classList.add('in'); stage.classList.add('settled'); }, { once: true }); return; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { vid.currentTime = END - .1; vid.addEventListener('seeked', () => { cardOn = true; card.classList.add('in'); stage.classList.add('settled', 'alive'); }, { once: true }); return; }
   const p = vid.play(); running = true; requestAnimationFrame(frame);
   if (p && p.catch) p.catch(() => { go.hidden = false; });
 }
@@ -96,6 +97,25 @@ repB.onclick = () => { unlock(); start(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) vid.pause(); else if (!stage.classList.contains('settled')) vid.play().catch(() => {}); });
 const par = e => { const x = ((e.clientX ?? (e.touches && e.touches[0].clientX) ?? innerWidth / 2) / innerWidth - .5), y = ((e.clientY ?? (e.touches && e.touches[0].clientY) ?? innerHeight / 2) / innerHeight - .5); stage.style.setProperty('--mx', x.toFixed(3)); stage.style.setProperty('--my', y.toFixed(3)); };
 window.addEventListener('pointermove', par, { passive: true }); window.addEventListener('touchmove', par, { passive: true });
+
+/* ---------- mirada: la máscara sigue el dedo ---------- */
+let lx = 0, ly = 0, tx = 0, ty = 0, touching = false, lastT = 0, rafL = 0;
+const eL = $('#eyeL'), eR = $('#eyeR');
+function lookTo(e) {
+  const p = (e.touches && e.touches[0]) || e;
+  tx = (p.clientX / innerWidth - .5) * 2; ty = (p.clientY / innerHeight - .5) * 2;
+  touching = true; lastT = performance.now(); stage.classList.add('touch');
+  if (!rafL) rafL = requestAnimationFrame(look);
+}
+function look() {
+  if (touching && performance.now() - lastT > 1600) { touching = false; stage.classList.remove('touch'); tx = ty = 0; }
+  lx += (tx - lx) * .12; ly += (ty - ly) * .12;
+  stage.style.setProperty('--lx', lx.toFixed(3)); stage.style.setProperty('--ly', ly.toFixed(3));
+  const tr = 'translate(' + (lx * 16).toFixed(1) + 'px,' + (ly * 10).toFixed(1) + 'px)';
+  eL.style.transform = tr; eR.style.transform = tr;
+  rafL = (touching || Math.abs(lx) + Math.abs(ly) > .003) ? requestAnimationFrame(look) : 0;
+}
+['pointerdown', 'pointermove', 'touchmove'].forEach(n => window.addEventListener(n, e => { if (stage.classList.contains('alive')) lookTo(e); }, { passive: true }));
 paint();
 initAudio(); if (AC && AC.state !== 'running') { snd.dataset.on = '0'; AC.addEventListener && AC.addEventListener('statechange', () => { if (AC.state === 'running') setSound(true); }); } else if (AC) snd.dataset.on = '1';
 if (vid.readyState >= 2) start(); else { vid.addEventListener('loadeddata', start, { once: true }); vid.load(); }
