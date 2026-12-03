@@ -101,6 +101,15 @@ fetch('hannya_col.bin').then(r => r.arrayBuffer()).then(buf => {
       col[i*3] += (r - col[i*3]) * bk; col[i*3+1] += (g - col[i*3+1]) * bk; col[i*3+2] += (b - col[i*3+2]) * bk;
     }
   }
+  // espalda: rehacer la superficie trasera como cráneo liso (la nube original trae la cara reflejada). Profundidad = frente suavizado, negada.
+  { const CS = .05, GW = 80, GH = 80, X0 = -2, Y0 = -2.2, gz = new Float32Array(GW*GH), gc = new Float32Array(GW*GH);
+    for (let i = 0; i < N; i++) { const z = pos[i*3+2]; if (z < 0) continue; const gx = ((pos[i*3]-X0)/CS)|0, gy = ((pos[i*3+1]-Y0)/CS)|0; if (gx<0||gy<0||gx>=GW||gy>=GH) continue; const k = gy*GW+gx; gz[k] = Math.max(gz[k], z); gc[k] = 1; }
+    let cur = gz, cm = gc; for (let p = 0; p < 9; p++) { const nz = new Float32Array(GW*GH), nc = new Float32Array(GW*GH);
+      for (let y = 1; y < GH-1; y++) for (let x = 1; x < GW-1; x++) { let s = 0, c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = (y+dy)*GW+x+dx; s += cur[k]*cm[k]; c += cm[k]; } const k = y*GW+x; if (c > 0) { nz[k] = s/c; nc[k] = 1; } }
+      cur = nz; cm = nc; }
+    for (let i = 0; i < N; i++) { if (pos[i*3+2] >= -0.02) continue; const gx = ((pos[i*3]-X0)/CS)|0, gy = ((pos[i*3+1]-Y0)/CS)|0, k = gy*GW+gx; const f = (gx>=0&&gy>=0&&gx<GW&&gy<GH&&cm[k]) ? cur[k] : 0;
+      const zb = -(f*.92 + .03) - ((i*2654435761>>>0)%1000/1000)*.015; pos[i*3+2] = zb;
+      const nx = pos[i*3]*.7, ny = (pos[i*3+1]-.3)*.25, nl = Math.hypot(nx, ny, 1); nrm[i*3] = nx/nl; nrm[i*3+1] = ny/nl; nrm[i*3+2] = -1/nl; } }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aNrm', new THREE.BufferAttribute(nrm, 3));
   g.setAttribute('aCol', new THREE.BufferAttribute(col, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
   headPts = new THREE.Points(g, mat); headPts.position.y = .5; head.add(headPts); window.__h3dListo = true;
